@@ -77,6 +77,8 @@ class Document(Base):
     
     # Processing info
     status = Column(SAEnum(DocumentStatus), default=DocumentStatus.PENDING)
+    file_hash = Column(String(64), nullable=True, index=True)
+    error_message = Column(Text, nullable=True)
     num_pages = Column(Integer, default=0)
     num_words = Column(Integer, default=0)
     num_tables = Column(Integer, default=0)
@@ -225,6 +227,7 @@ class EvaluationResult(Base):
     __tablename__ = "evaluation_results"
     
     id = Column(String, primary_key=True, default=generate_uuid)
+    user_id = Column(String, ForeignKey("users.id"), nullable=True, index=True)
     evaluation_type = Column(String(50), nullable=False)  # retrieval, generation, system
     query = Column(Text, nullable=True)
     

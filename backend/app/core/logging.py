@@ -1,14 +1,17 @@
 """
 DocuRAG Backend - Logging Configuration
 """
+from pathlib import Path
 import sys
 from loguru import logger
-from app.core.config import get_settings
+from app.core.config import get_settings, BACKEND_DIR
 
 
 def setup_logging():
     """Configure structured logging with loguru."""
     settings = get_settings()
+    log_dir = BACKEND_DIR / "logs"
+    log_dir.mkdir(parents=True, exist_ok=True)
     
     # Remove default handler
     logger.remove()
@@ -28,7 +31,7 @@ def setup_logging():
     
     # File handler for persistent logs
     logger.add(
-        "logs/docurag_{time:YYYY-MM-DD}.log",
+        str(log_dir / "docurag_{time:YYYY-MM-DD}.log"),
         level="DEBUG",
         rotation="10 MB",
         retention="7 days",

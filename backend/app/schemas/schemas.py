@@ -65,6 +65,8 @@ class DocumentResponse(BaseModel):
     file_type: str
     file_size: int
     status: str
+    error_message: Optional[str] = None
+    file_hash: Optional[str] = None
     num_pages: int
     num_words: int
     num_tables: int
@@ -97,6 +99,7 @@ class DocumentUploadResponse(BaseModel):
     filename: str
     status: str
     message: str
+    duplicate: bool = False
 
 
 # ─── Search Schemas ──────────────────────────────────────────────────────────
@@ -192,7 +195,7 @@ class CompareRequest(BaseModel):
 
 
 class CompareResponse(BaseModel):
-    comparison_table: Dict[str, Dict[str, str]]
+    comparison_table: Dict[str, Dict[str, Any]]
     summary: str
     citations: List[Citation] = []
     confidence_score: float
@@ -281,5 +284,47 @@ class HealthResponse(BaseModel):
     version: str
     database: str
     vector_store: str
+    vector_count: int = 0
     llm: str
+    llm_configured: bool = False
+    ocr_available: bool = False
     timestamp: datetime
+
+
+# ─── Session & Settings Schemas ──────────────────────────────────────────────
+
+class SessionInfoResponse(BaseModel):
+    session_id: str
+    name: str
+    document_count: int = 0
+    conversation_count: int = 0
+    created_at: datetime
+
+
+class SessionUpdateRequest(BaseModel):
+    name: str = Field(..., min_length=1, max_length=120)
+
+
+class RuntimeSettingsResponse(BaseModel):
+    llm_model: str
+    llm_provider: str
+    google_api_configured: bool
+    openai_api_configured: bool
+    embedding_model: str
+    chunk_size: int
+    chunk_overlap: int
+    top_k: int
+    rerank_top_k: int
+    ocr_engine: str
+    vector_db: str
+    app_version: str
+
+
+class RuntimeSettingsUpdate(BaseModel):
+    llm_model: Optional[str] = None
+    embedding_model: Optional[str] = None
+    chunk_size: Optional[int] = Field(default=None, ge=128, le=2048)
+    chunk_overlap: Optional[int] = Field(default=None, ge=0, le=512)
+    top_k: Optional[int] = Field(default=None, ge=1, le=50)
+    rerank_top_k: Optional[int] = Field(default=None, ge=1, le=20)
+    ocr_engine: Optional[str] = Field(default=None, pattern="^(tesseract|paddleocr)$")

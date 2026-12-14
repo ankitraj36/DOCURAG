@@ -33,7 +33,10 @@ async def chat(
     
     from app.services.rag_service import RAGService
     rag = RAGService()
-    response = await rag.answer_question(request, db, user.id)
+    try:
+        response = await rag.answer_question(request, db, user.id)
+    except ValueError as e:
+        raise HTTPException(status_code=404, detail=str(e))
     
     response.response_time_ms = int((time.time() - start) * 1000)
     logger.info(f"Chat: '{request.query[:80]}' -> {response.response_time_ms}ms, confidence={response.confidence_score}")
@@ -117,4 +120,5 @@ async def delete_conversation(
         raise HTTPException(status_code=404, detail="Conversation not found")
     
     await db.delete(conv)
+    await db.commit()
     return {"message": "Conversation deleted"}
